@@ -1,6 +1,5 @@
 # === Ignore only large files ===
 encoded_data.csv
-
 # === Ignore Python cache files ===
 __pycache__/
 *.pyc
