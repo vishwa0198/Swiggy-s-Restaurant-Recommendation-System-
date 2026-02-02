@@ -13,7 +13,8 @@ KMEANS_FILE = "kmeans_model.pkl"
 
 # === LOAD DATA ===
 cleaned_df = pd.read_csv(CLEANED_FILE)
-encoded_df = pd.read_csv(ENCODED_FILE)
+# Load with lower precision to save memory
+encoded_df = pd.read_csv(ENCODED_FILE, dtype=np.float32)
 
 # Drop row_id if exists (it's not a feature)
 if "row_id" in encoded_df.columns:

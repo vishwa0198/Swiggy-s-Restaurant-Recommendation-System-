@@ -24,7 +24,7 @@ def load_cleaned():
 @st.cache_data
 def load_encoded():
     try:
-        df = pd.read_csv(r"encoded_data.csv")
+        df = pd.read_csv(r"encoded_data.csv", dtype=np.float32)
         return df
     except Exception as e:
         st.error(f"Error loading encoded data: {str(e)}")
