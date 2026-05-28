@@ -1,6 +1,8 @@
 import pandas as pd
 import joblib
+import json
 from sklearn.preprocessing import OneHotEncoder
+from scipy.sparse import csr_matrix, hstack, save_npz
 import numpy as np
 
 # Load your cleaned data
@@ -61,3 +63,29 @@ for col in numeric_cols:
 encoded_df.to_csv("encoded_data.csv", index=False)
 print("✅ Encoded data saved as encoded_data.csv")
 print(f"Final encoded data shape: {encoded_df.shape}")
+
+# --- Save as scipy sparse .npz for fast app loading ---
+print("\nSaving sparse format for fast loading...")
+
+ohe_col_names = list(feature_names)
+numeric_col_names = ["row_id"] + [c for c in ["rating", "rating_count", "cost"] if c in encoded_df.columns]
+
+# OHE part → sparse (mostly zeros, very compressible)
+ohe_sparse = csr_matrix(encoded_df[ohe_col_names].values.astype(np.float32))
+
+# Numeric part → sparse (small, dense enough not to matter)
+numeric_sparse = csr_matrix(encoded_df[numeric_col_names].values.astype(np.float32))
+
+# Stack horizontally and save
+full_sparse = hstack([ohe_sparse, numeric_sparse], format="csr")
+save_npz("encoded_data.npz", full_sparse)
+
+# Save column order so app.py can reconstruct column names
+all_col_names = ohe_col_names + numeric_col_names
+with open("encoded_columns.json", "w") as f:
+    json.dump(all_col_names, f)
+
+import os
+npz_size_mb = os.path.getsize("encoded_data.npz") / 1024**2
+print(f"✅ Sparse data saved as encoded_data.npz ({npz_size_mb:.1f} MB vs {os.path.getsize('encoded_data.csv')/1024**2:.0f} MB CSV)")
+print(f"✅ Column names saved as encoded_columns.json")
